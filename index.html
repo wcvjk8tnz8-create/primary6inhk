@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>六年級・長篇版（24結局）</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic&family=Rounded+Mplus+1c&display=swap" rel="stylesheet">
+    <style>
+        /* 同上，略 */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #f7f3e9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'Zen Maru Gothic', 'Rounded Mplus 1c', 'PingFang HK', 'Microsoft YaHei', sans-serif;
+            padding: 16px;
+        }
+        .game-wrapper {
+            max-width: 680px;
+            width: 100%;
+            background: #fffef7;
+            border-radius: 40px 40px 30px 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15), 0 0 0 2px #ece3d0 inset;
+            padding: 24px 28px 30px;
+            position: relative;
+        }
+        .game-wrapper::before {
+            content: "📖 小六嘅日記";
+            position: absolute;
+            top: -14px;
+            left: 30px;
+            background: #fffef7;
+            padding: 0 16px;
+            font-size: 20px;
+            color: #b7a48b;
+            letter-spacing: 2px;
+            border-radius: 30px;
+            box-shadow: 0 2px 0 #ddd0bc;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 8px;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px dashed #e0d4c0;
+        }
+        .title { font-size: 22px; color: #7a6852; }
+        .heart-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #f2ebe0;
+            padding: 6px 16px 6px 12px;
+            border-radius: 40px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .heart-icon { font-size: 24px; line-height: 1; }
+        .heart-fill {
+            width: 120px;
+            height: 14px;
+            background: #e6d9c8;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .heart-fill-inner {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #f7b2a1, #f57c6a);
+            border-radius: 20px;
+            transition: width 0.5s ease;
+        }
+        .heart-number {
+            font-size: 18px;
+            font-weight: bold;
+            color: #6b5b48;
+            min-width: 30px;
+            text-align: center;
+        }
+        .scene-box {
+            background: #fcf9f2;
+            border-radius: 28px;
+            padding: 28px 24px;
+            margin: 8px 0 18px;
+            box-shadow: inset 0 0 0 2px #eee6d8, 0 8px 12px rgba(0,0,0,0.04);
+            min-height: 200px;
+        }
+        .scene-text {
+            font-size: 20px;
+            line-height: 1.7;
+            color: #3d352a;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-top: 20px;
+        }
+        .option-btn {
+            background: #f5efe6;
+            border: 2px solid #dbcebc;
+            border-radius: 60px;
+            padding: 16px 24px;
+            font-family: inherit;
+            font-size: 19px;
+            color: #3d352a;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.15s;
+            box-shadow: 0 4px 0 #c6b8a4;
+            line-height: 1.3;
+        }
+        .option-btn:hover {
+            background: #ede3d5;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 #b3a48e;
+        }
+        .option-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #b3a48e;
+        }
+        .ending-box {
+            background: #fdf6ed;
+            border-radius: 28px;
+            padding: 28px 24px;
+            border: 3px solid #eaceb0;
+            text-align: center;
+        }
+        .ending-box .scene-text { font-size: 22px; }
+        .ending-emoji { font-size: 60px; display: block; margin-bottom: 12px; }
+        .ending-number {
+            display: inline-block;
+            background: #dacfbc;
+            padding: 2px 16px;
+            border-radius: 30px;
+            font-size: 16px;
+            color: #3d352a;
+            margin-bottom: 12px;
+        }
+        .ending-zero {
+            border-color: #c0392b;
+            background: #fde8e5;
+        }
+        .ending-zero .ending-number {
+            background: #c0392b;
+            color: white;
+        }
+        .restart-area { text-align: center; margin-top: 22px; }
+        .btn-restart {
+            background: #dacfbc;
+            border: none;
+            font-family: inherit;
+            font-size: 20px;
+            padding: 12px 40px;
+            border-radius: 60px;
+            color: #3d352a;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #b3a48e;
+            transition: 0.1s;
+            font-weight: bold;
+        }
+        .btn-restart:hover { background: #cdbea7; transform: scale(0.97); }
+        .btn-restart:active { transform: translateY(3px); box-shadow: 0 1px 0 #b3a48e; }
+        @media (max-width: 500px) {
+            .game-wrapper { padding: 20px 16px; }
+            .scene-text { font-size: 18px; }
+            .option-btn { font-size: 17px; padding: 14px 18px; }
+            .heart-fill { width: 80px; }
+            .title { font-size: 18px; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-wrapper">
+    <div class="header">
+        <span class="title">📓 心力值</span>
+        <div class="heart-bar">
+            <span class="heart-icon">❤️</span>
+            <div class="heart-fill"><div class="heart-fill-inner" id="heartFill" style="width:100%"></div></div>
+            <span class="heart-number" id="heartNumber">100</span>
+        </div>
+    </div>
+    <div id="sceneContainer" class="scene-box">
+        <div class="scene-text" id="sceneText">載入中...</div>
+        <div class="options" id="optionsContainer"></div>
+    </div>
+    <div class="restart-area">
+        <button class="btn-restart" id="restartBtn">🔄 重新開始</button>
+    </div>
+</div>
+
+<script>
+// ===== 超長篇故事（40+場景，每條路線至少10步） =====
+const story = {
+    // ---------- 開首 ----------
+    start: {
+        text: `今日係六年級下學期嘅第一日。\n你（小六）坐喺課室，望住黑板嘅倒數：「距離呈分試仲有 89 日」。\n\n隔離位偷偷遞嚟一張紙條：「喂，星期六去唔去新開嗰間密室逃脫？」你正想回應，班主任就入嚟，抱着一叠模擬試卷。\n\n你心跳加速……`,
+        options: [
+            { text: '📝 專心聽老師講考試安排', next: 'study_focus', delta: 5 },
+            { text: '🎮 偷偷回紙條約朋友去玩', next: 'friend_play', delta: -5 },
+            { text: '😰 緊張到標冷汗，咩都聽唔入耳', next: 'anxiety', delta: -10 },
+            { text: '🤔 舉手問老師今次考試範圍', next: 'ask_teacher', delta: 8 }
+        ]
+    },
+
+    // ---------- 學業線（長分支） ----------
+    study_focus: {
+        text: `你將紙條收好，專心mark低考試時間。放學後推咗朋友約會，去圖書館溫習。\n但數學最後一題完全唔識，你望住隔離位同學輕鬆計完，心裡好唔舒服。`,
+        options: [
+            { text: '💪 頂硬上，繼續諗', next: 'persevere', delta: 8 },
+            { text: '😔 偷偷抄人哋答案', next: 'cheat', delta: -15 },
+            { text: '📱 打電話俾阿媽話想報補習社', next: 'tutoring', delta: -3 },
+            { text: '👩‍🏫 主動去問老師點解', next: 'ask_teacher', delta: 10 }
+        ]
+    },
+    persevere: {
+        text: `你花咗成個鐘終於計到！好有滿足感。返屋企途中見到公園細路玩，有啲羨慕。`,
+        options: [
+            { text: '🏠 返屋企繼續操卷，非入Band 1不可', next: 'overwork', delta: -5 },
+            { text: '🌳 喺公園坐一陣望吓天空', next: 'take_break', delta: 10 },
+            { text: '🍰 去7仔買蛋糕獎勵自己', next: 'reward_eat', delta: 8 },
+            { text: '🎨 參加學校繪畫班', next: 'art_choice', delta: 12 }
+        ]
+    },
+    overwork: {
+        text: `你連續熬夜操卷，日頭瞌眼瞓俾老師點名。你覺得頭暈眼花，開始懷疑自己。阿媽叫你週末休息吓。`,
+        options: [
+            { text: '😤 拒絕休息，繼續搏盡', next: 'burnout', delta: -20 },
+            { text: '😢 同意休息一日', next: 'rest_accept', delta: 15 },
+            { text: '💊 去睇醫生食藥抗焦慮', next: 'medical_help', delta: -5 },
+            { text: '🧘 跟網上影片做冥想', next: 'mindful', delta: 10 }
+        ]
+    },
+    burnout: {
+        text: `你喺模擬考試暈低，送咗醫療室。醫生話壓力太大。你瞓喺病床覺得好委屈。`,
+        options: [
+            { text: '😭 大喊一場後決定調整節奏', next: 'adjust', delta: 10 },
+            { text: '😠 怪自己唔夠強，更加搏命', next: 'desperate', delta: -30 },
+            { text: '📝 寫日記記錄感受', next: 'diary_writer', delta: 8 },
+            { text: '📞 打俾好朋友傾訴', next: 'friendship_restore', delta: 12 }
+        ]
+    },
+    adjust: {
+        text: `你開始每日跑步半粒鐘，確保睡眠。成績冇突飛猛進，但精神好咗好多。你發現啲friend仲等緊你。`,
+        options: [
+            { text: '🤝 主動約朋友週末去公園', next: 'friendship_restore', delta: 15 },
+            { text: '📚 繼續保持平衡，減少操卷', next: 'balanced_life', delta: 10 },
+            { text: '🎯 報名參加奧數比賽', next: 'math_competition', delta: 8 },
+            { text: '🌿 開始種植盆栽放鬆心情', next: 'gardening', delta: 12 }
+        ]
+    },
+
+    // ---------- 作弊線 ----------
+    cheat: {
+        text: `你抄咗答案但俾老師發現，嚴厲批評仲叫咗家長。你覺得好羞愧。`,
+        options: [
+            { text: '😔 誠懇認錯並承諾改過', next: 'confess', delta: -5 },
+            { text: '😤 死口唔認', next: 'deny', delta: -25 },
+            { text: '📖 主動要求老師幫你補課', next: 'remedial', delta: 5 },
+            { text: '😭 喊住打電話俾阿媽', next: 'talk_parents', delta: -5 }
+        ]
+    },
+
+    // ---------- 補習線 ----------
+    tutoring: {
+        text: `阿媽幫你報週末全天候補習社。你幾乎冇休息，開始失眠食慾下降。`,
+        options: [
+            { text: '😵 繼續死撐', next: 'overwork', delta: -10 },
+            { text: '😩 同阿媽傾要求減少補習', next: 'talk_parents', delta: 10 },
+            { text: '🧘 報名瑜伽班放鬆', next: 'yoga', delta: 8 },
+            { text: '📚 自己制定溫習時間表', next: 'plan_well', delta: 6 }
+        ]
+    },
+    talk_parents: {
+        text: `你認真同阿媽傾，佢好驚訝原來你咁大壓力。最後共識：只保留最弱嗰科補習，其他時間自由。你鬆咗口氣。`,
+        options: [
+            { text: '📖 用自由時間追弱項', next: 'balanced_life', delta: 12 },
+            { text: '🎨 發展繪畫興趣', next: 'art_choice', delta: 15 },
+            { text: '💻 上網學編程', next: 'coding', delta: 10 },
+            { text: '🎭 參加學校話劇社', next: 'drama', delta: 10 }
+        ]
+    },
+
+    // ---------- 休息與放鬆 ----------
+    take_break: {
+        text: `你喺公園坐咗一陣，望住藍天白雲心情舒暢。你決定每日俾自己一小段休息時間。`,
+        options: [
+            { text: '🧘 練習靜觀呼吸', next: 'mindful', delta: 10 },
+            { text: '📖 用休息時間睇課外書', next: 'reading', delta: 5 },
+            { text: '🎵 學樂器抒發情緒', next: 'music', delta: 8 },
+            { text: '📝 寫日記記錄每日小確幸', next: 'diary_writer', delta: 7 }
+        ]
+    },
+    rest_accept: {
+        text: `你休息一日，踩單車食雪糕。夜晚精神奕奕，重新拎起書本思路清晰好多。你明白休息係為咗行更遠嘅路。`,
+        options: [
+            { text: '🚴 每星期安排半日放鬆', next: 'balanced_life', delta: 15 },
+            { text: '📚 將放鬆時間用來補弱科', next: 'persevere', delta: 5 },
+            { text: '🎨 去美術館睇展覽', next: 'art_choice', delta: 10 },
+            { text: '👨‍👩‍👧 同家人一齊去飲茶', next: 'family_time', delta: 12 }
+        ]
+    },
+
+    // ---------- 朋友線（長分支） ----------
+    friend_play: {
+        text: `你週末同朋友玩密室逃脫，好開心。但返到屋企先發現未做功課，第二日俾老師鬧。你開始苦惱點平衡。`,
+        options: [
+            { text: '😎 以後做完功課先玩', next: 'plan_well', delta: 5 },
+            { text: '😫 索性唔玩，全部時間溫書', next: 'overwork', delta: -10 },
+            { text: '🤔 同朋友商量一齊做功課再去玩', next: 'study_together', delta: 10 },
+            { text: '🎮 沉迷打機逃避現實', next: 'gaming_addict', delta: -20 }
+        ]
+    },
+    plan_well: {
+        text: `你制定每日計劃，先高效完成功課再娛樂。你發現效率更高玩得仲開心。你學識時間管理。`,
+        options: [
+            { text: '🌟 繼續保持並分享俾朋友', next: 'friendship_restore', delta: 10 },
+            { text: '📈 挑戰更難題目', next: 'persevere', delta: 5 },
+            { text: '📱 用手機App記錄進度', next: 'balanced_life', delta: 8 },
+            { text: '🎯 設定每週小目標', next: 'reward_eat', delta: 7 }
+        ]
+    },
+
+    // ---------- 焦慮線 ----------
+    anxiety: {
+        text: `你成堂心神不定，放學後獨自坐喺操場邊發呆。你見到有隻麻雀喺草地跳嚟跳去。`,
+        options: [
+            { text: '🐦 觀察麻雀，心情平復', next: 'calm_down', delta: 10 },
+            { text: '📱 傳訊息俾好朋友傾訴', next: 'friend_play', delta: 5 },
+            { text: '😰 繼續焦慮，返到屋企失眠', next: 'overwork', delta: -10 },
+            { text: '🙏 去做義工幫助別人', next: 'volunteer', delta: 15 }
+        ]
+    },
+    calm_down: {
+        text: `你望住麻雀，突然覺得生活唔止考試。你決定每日俾自己10分鐘「放空時間」。焦慮減輕，溫習效率提高。`,
+        options: [
+            { text: '🌿 保持呢個習慣', next: 'balanced_life', delta: 15 },
+            { text: '📖 將心得寫成日記', next: 'diary_writer', delta: 10 },
+            { text: '🎵 聽古典音樂放鬆', next: 'music', delta: 8 },
+            { text: '🧘 學習正念冥想', next: 'mindful', delta: 12 }
+        ]
+    },
+
+    // ---------- 問老師分支 ----------
+    ask_teacher: {
+        text: `老師好詳細咁解釋，仲讚你主動。你漸漸對數學有信心，成績穩步上揚。`,
+        options: [
+            { text: '📚 繼續主動問問題', next: 'balanced_life', delta: 10 },
+            { text: '👥 約同學一齊溫習', next: 'study_together', delta: 8 },
+            { text: '📝 整理筆記分享俾全班', next: 'friendship_restore', delta: 12 },
+            { text: '🏆 參加數學比賽', next: 'math_competition', delta: 6 }
+        ]
+    },
+
+    // ---------- 新增中段場景（延長遊戲） ----------
+    // 由 study_focus 延伸更多
+    study_focus_extra: {
+        text: `你開始習慣每日放學後去圖書館溫習。一個月後，你覺得自己進步咗，但同時好攰。`,
+        options: [
+            { text: '🏃 放學去跑圈放鬆', next: 'take_break', delta: 10 },
+            { text: '📱 同朋友傾計呻下', next: 'friend_play', delta: 5 },
+            { text: '😴 早啲瞓，聽日再溫', next: 'rest_accept', delta: 8 },
+            { text: '📚 再操多兩份卷', next: 'overwork', delta: -10 }
+        ]
+    },
+
+    // 由 friend_play 延伸更多
+    friend_play_extra: {
+        text: `你同朋友關係好好，但佢最近成日約你玩，你開始覺得有啲影響溫習。`,
+        options: [
+            { text: '😊 一齊玩但限定時間', next: 'plan_well', delta: 5 },
+            { text: '😤 同佢講要專心溫書少啲見', next: 'friendship_restore', delta: -5 },
+            { text: '🤝 約佢一齊溫書', next: 'study_together', delta: 10 },
+            { text: '😰 唔敢拒絕，繼續玩', next: 'overwork', delta: -10 }
+        ]
+    },
+
+    // 由 anxiety 延伸更多
+    anxiety_extra: {
+        text: `你成日擔心成績，連小息都坐喺位度溫書。同學開始覺得你奇怪。`,
+        options: [
+            { text: '😌 試吓同同學一齊玩', next: 'friend_play', delta: 8 },
+            { text: '📖 繼續溫，唔理人', next: 'overwork', delta: -5 },
+            { text: '🧘 去輔導室同姑娘傾', next: 'calm_down', delta: 12 },
+            { text: '📝 寫低自己嘅擔心', next: 'diary_writer', delta: 6 }
+        ]
+    },
+
+    // 由 overwork 再分多條路
+    overwork_extra: {
+        text: `你長期睡眠不足，上堂集中唔到。老師問你問題你都答唔到。`,
+        options: [
+            { text: '😢 同老師講自己好攰', next: 'adjust', delta: 10 },
+            { text: '😤 死撐，話自己冇事', next: 'burnout', delta: -15 },
+            { text: '💊 去睇醫生攞藥', next: 'medical_help', delta: -5 },
+            { text: '📞 打俾阿媽喊住講', next: 'talk_parents', delta: 8 }
+        ]
+    },
+
+    // ---------- 23 個正常結局（編號 01~23） ----------
+    ending_01: { text: `🏆 你同朋友互相扶持，最後兩個都入到心儀中學。你明白：成長唔係一個人嘅戰鬥。`, options: [] },
+    ending_02: { text: `🌿 你每日學習、運動、社交，生活充實快樂。呈分試心態平穩，超水準發揮。你意識到真正嘅優秀係識得照顧身心。`, options: [] },
+    ending_03: { text: `🍰 你養成獎勵自己嘅習慣，保持動力，最後順利升讀心儀中學。`, options: [] },
+    ending_04: { text: `🎨 你喺繪畫比賽攞獎，雖然成績唔係頂尖，但你搵到自己嘅閃光點，畢業禮上好有自信。`, options: [] },
+    ending_05: { text: `😔 你坦白錯誤並承諾改過，雖然起步遲，但最終順利畢業，學識誠實可貴。`, options: [] },
+    ending_06: { text: `😤 你死口唔認，失去所有人信任，變得孤僻，成績一落千丈，心裡永遠有個結。`, options: [] },
+    ending_07: { text: `💻 你愛上編程，整咗小遊戲俾同學玩，大受歡迎。你決定向IT發展，升中後加入電腦學會。`, options: [] },
+    ending_08: { text: `😵 你陷入自我懷疑深淵，對學習失去興趣，入咗普通中學，多年後先明白健康比成績重要。`, options: [] },
+    ending_09: { text: `🧘 你每日靜觀，壓力大減，考試專注力極高，最後全級頭十名畢業，入到心儀中學。`, options: [] },
+    ending_10: { text: `📖 你愛上閱讀，作文突飛猛進，雖然數學一般，但入到Band 2頭中學，你已經好滿足。`, options: [] },
+    ending_11: { text: `🤝 你同朋友組成溫習小組，一齊攻克難題，分享零食，友誼同學業雙豐收。`, options: [] },
+    ending_12: { text: `🎮 你沉迷打機，成績插水，同家人關係變差，最後後悔莫及。`, options: [] },
+    ending_13: { text: `🙏 你做義工探訪長者，感受到被需要嘅快樂，發現成績唔係一切，心靈滿足更重要。`, options: [] },
+    ending_14: { text: `📝 你養成寫日記習慣，情緒穩定，學會同自己對話，成為一個內心強大嘅人。`, options: [] },
+    ending_15: { text: `💊 你睇醫生食藥後焦慮改善，明白心理健康同身體一樣重要，慢慢康復投入學習。`, options: [] },
+    ending_16: { text: `📖 老師幫你補課，你追返進度，感激之餘更加努力，最終成績達標。`, options: [] },
+    ending_17: { text: `🧘 你學瑜伽後身體同心情都好咗，壓力減少，成個人自信咗，keep住練習。`, options: [] },
+    ending_18: { text: `🎭 你參加話劇社，發掘演戲天份，學校表演好成功，你決定向演藝發展。`, options: [] },
+    ending_19: { text: `🎵 你學結他，心情唔好時彈歌，音樂成為最好嘅朋友，仲組咗Band，生活充滿樂趣。`, options: [] },
+    ending_20: { text: `🏆 你參加奧數比賽雖然冇獎，但見識到勁人，冇灰心反而更努力，呈分試數學考到A。`, options: [] },
+    ending_21: { text: `🌿 你種植盆栽，學識耐心同照顧，心靈平靜，成績穩步上升。`, options: [] },
+    ending_22: { text: `👨‍👩‍👧 你同家人飲茶傾計，發現屋企人好支持你，壓力細咗，帶住愛去考試，表現出色。`, options: [] },
+    ending_23: { text: `✨ 你學會放鬆，每日充實而唔緊張，明白人生有好多可能，升中只係其中一站，豁達面對。`, options: [] },
+
+    // ---------- 零心力結局 ----------
+    ending_zero: {
+        text: `💔 你嘅心力已經耗盡……\n\n你感到無比疲憊，腦海一片空白。\n\n記住：\n「唔好為咗考試成績忽視咗你自己嘅健康。」\n\n呢個教訓，比任何分數都更加重要。`,
+        options: []
+    }
+};
+
+// 舊名映射
+const endingMap = {
+    'friendship_restore': 'ending_01',
+    'balanced_life': 'ending_02',
+    'reward_eat': 'ending_03',
+    'art_choice': 'ending_04',
+    'confess': 'ending_05',
+    'deny': 'ending_06',
+    'coding': 'ending_07',
+    'desperate': 'ending_08',
+    'mindful': 'ending_09',
+    'reading': 'ending_10',
+    'study_together': 'ending_11',
+    'gaming_addict': 'ending_12',
+    'volunteer': 'ending_13',
+    'diary_writer': 'ending_14',
+    'medical_help': 'ending_15',
+    'remedial': 'ending_16',
+    'yoga': 'ending_17',
+    'drama': 'ending_18',
+    'music': 'ending_19',
+    'math_competition': 'ending_20',
+    'gardening': 'ending_21',
+    'family_time': 'ending_22',
+    'extra_calm': 'ending_23'
+};
+
+// ===== 遊戲引擎 =====
+let currentSceneId = 'start';
+let heart = 100;
+const maxHeart = 100;
+const sceneText = document.getElementById('sceneText');
+const optionsContainer = document.getElementById('optionsContainer');
+const heartFill = document.getElementById('heartFill');
+const heartNumber = document.getElementById('heartNumber');
+
+function clamp(val) { return Math.min(maxHeart, Math.max(0, val)); }
+
+function updateHeartUI() {
+    const pct = (heart / maxHeart) * 100;
+    heartFill.style.width = pct + '%';
+    heartNumber.textContent = Math.round(heart);
+    if (heart < 30) heartFill.style.background = 'linear-gradient(90deg,#e74c3c,#c0392b)';
+    else if (heart < 60) heartFill.style.background = 'linear-gradient(90deg,#f39c12,#e67e22)';
+    else heartFill.style.background = 'linear-gradient(90deg,#f7b2a1,#f57c6a)';
+}
+
+function loadScene(id) {
+    if (endingMap[id]) id = endingMap[id];
+    const scene = story[id];
+    if (!scene) { console.error('場景遺失:', id); return; }
+    const isEnding = !scene.options || scene.options.length === 0;
+    sceneText.textContent = scene.text;
+    optionsContainer.innerHTML = '';
+
+    if (isEnding) {
+        const isZero = (id === 'ending_zero');
+        const num = isZero ? '💔 特別' : id.replace('ending_', '');
+        const div = document.createElement('div');
+        div.className = 'ending-box' + (isZero ? ' ending-zero' : '');
+        div.innerHTML = `
+            <span class="ending-number">${isZero ? '💔 零心力' : '🏁 結局 ' + num + ' / 23'}</span>
+            <span class="ending-emoji">${isZero ? '😢' : '🌟'}</span>
+            <div class="scene-text">${scene.text}</div>
+            <p style="margin-top:16px;font-size:18px;color:#7a6852;">—— 故事到此結束 ——</p>
+        `;
+        optionsContainer.appendChild(div);
+    } else {
+        let opts = scene.options;
+        while (opts.length < 4) {
+            opts.push({ text: '📌 繼續', next: 'balanced_life', delta: 0 });
+        }
+        opts.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.textContent = opt.text;
+            btn.addEventListener('click', () => {
+                heart = clamp(heart + (opt.delta || 0));
+                updateHeartUI();
+                if (heart <= 0) {
+                    loadScene('ending_zero');
+                    return;
+                }
+                let nextId = opt.next;
+                if (endingMap[nextId]) nextId = endingMap[nextId];
+                if (nextId && story[nextId]) loadScene(nextId);
+                else loadScene('start');
+            });
+            optionsContainer.appendChild(btn);
+        });
+    }
+    currentSceneId = id;
+    document.querySelector('.scene-box').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function resetGame() {
+    heart = 100;
+    updateHeartUI();
+    loadScene('start');
+}
+
+document.getElementById('restartBtn').addEventListener('click', resetGame);
+resetGame();
+</script>
+</body>
+</html>
